@@ -57,11 +57,83 @@ Interpret the simulation output.
 
  <img width="652" height="456" alt="image" src="https://github.com/user-attachments/assets/d22a7a99-0cd4-439e-b49b-b9dde93ab78b" />
 
-## Python Code 
+## Python Code
+```py
 
+import numpy as np
+import matplotlib.pyplot as plt
 
-## Sample Output
+# PARAMETERS
+num_channels = 5
+center_wavelength = 1550  # nm
+channel_spacing = 0.8  # nm
+bandwidth = 0.2
+
+wavelength = np.linspace(1545, 1555, 2000)
+
+# GENERATE CHANNELS
+channels = []
+
+for i in range(num_channels):
+    lambda_i = center_wavelength + (i - num_channels // 2) * channel_spacing
+    spectrum = np.exp(-((wavelength - lambda_i) ** 2) / (2 * bandwidth ** 2))
+    channels.append(spectrum)
+
+# MULTIPLEXED SIGNAL
+wdm_signal = np.sum(channels, axis=0)
+
+# INDIVIDUAL CHANNELS
+plt.figure()
+for i, ch in enumerate(channels):
+    plt.plot(wavelength, ch, linestyle='--', label=f'Ch {i+1}')
+
+plt.xlabel("Wavelength (nm)")
+plt.ylabel("Power")
+plt.title("Individual WDM Channels")
+plt.legend()
+plt.grid()
+plt.show()
+
+# COMBINED WDM SIGNAL
+plt.figure()
+plt.plot(wavelength, wdm_signal)
+plt.xlabel("Wavelength (nm)")
+plt.ylabel("Power")
+plt.title("Multiplexed WDM Signal")
+plt.grid()
+plt.show()
+
+# EFFECT OF CHANNEL SPACING
+spacings = [0.2, 0.8, 1.6]
+
+plt.figure()
+for spacing in spacings:
+    channels = []
+
+    for i in range(num_channels):
+        lambda_i = center_wavelength + (i - num_channels // 2) * spacing
+        spectrum = np.exp(-((wavelength - lambda_i) ** 2) / (2 * bandwidth ** 2))
+        channels.append(spectrum)
+
+    wdm_signal = np.sum(channels, axis=0)
+    plt.plot(wavelength, wdm_signal, label=f'Spacing = {spacing} nm')
+
+plt.xlabel("Wavelength (nm)")
+plt.ylabel("Power")
+plt.title("Effect of Channel Spacing in WDM")
+plt.legend()
+plt.grid()
+plt.show()
+```
+## Output
+
+<img width="567" height="455" alt="image" src="https://github.com/user-attachments/assets/371af84f-94b9-47db-ab33-268472a6ecde" />
+
+<img width="567" height="455" alt="image" src="https://github.com/user-attachments/assets/d0e2d3a7-9eb9-4960-b0d7-c85ec3e18317" />
+
+<img width="567" height="455" alt="image" src="https://github.com/user-attachments/assets/0a00e7ac-be06-4e8c-ba77-e18deb2dabeb" />
 
 
 ## Result 
 
+The WDM system was successfully simulated using Python. Multiple optical signals with different wavelengths were multiplexed into a single optical channel and separated at the receiver.
